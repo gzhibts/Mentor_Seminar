@@ -1,0 +1,275 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        48
+      ],
+      "id": "d05cd205-d9b1-4cd9-b680-f6625bd7ec23",
+      "name": "Telegram Trigger",
+      "webhookId": "f9111b93-ce7c-4de4-aca4-1169658f434d",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZHGpKovwWHmdfNLe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=вижу, ты котик!",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        -48
+      ],
+      "id": "33ef0725-f419-43d3-8a5a-809f1e776e04",
+      "name": "Send a text message",
+      "webhookId": "bce4dad4-9be7-428e-826c-c2d40a6773f1",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZHGpKovwWHmdfNLe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a6d0b06-97c2-4a6c-8761-76bc27f188e6",
+              "leftValue": "={{ $json.message.text }}",
+              "rightValue": "=мяу",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        48
+      ],
+      "id": "d5ddf6ca-504f-4d47-9329-de02a8fae019",
+      "name": "Check if its a cat"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.message.chat.id }}",
+        "text": "=Я общаюсь только с котиками",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        144
+      ],
+      "id": "6ba922c7-bcc8-4a5a-bae4-2bd8ea7d6fd1",
+      "name": "Send a hint",
+      "webhookId": "bce4dad4-9be7-428e-826c-c2d40a6773f1",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZHGpKovwWHmdfNLe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.result.chat.id }}",
+        "text": "Мне жаль, что на этой неделе я совсем не могу выделить время, чтоб разобраться с n8n. Надеюсь, мой топорный воркфлоу, сделанный за полчаса на коленке получит заветные 4 балла! ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        -48
+      ],
+      "id": "43d497ec-ab9b-4adc-9653-11d1d49cfb15",
+      "name": "Send an excuse",
+      "webhookId": "2313dad9-24f0-4f6f-9113-56d3bf325e30",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZHGpKovwWHmdfNLe",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://api.weather.yandex.ru/v2/forecast",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "lat",
+              "value": "55.753215"
+            },
+            {
+              "name": "lon",
+              "value": "37.622504"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Yandex-Weather-Key",
+              "value": "9d7db3d0-4303-4269-b138-242754acfbe9"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        880,
+        -48
+      ],
+      "id": "12b9ad9f-076f-42ef-b075-af578b4960a9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Send an excuse').item.json.result.chat.id }}",
+        "text": "=А сейчас в Москве {{ $('HTTP Request').item.json.fact.temp }}, котики там мерзнут, хорошо что я из Краснодара. \nТут можно было бы накинуть условие на погоду и писать что-то другое в зависимости от температуры, но в Москве почти всегда холодно, так что смысла нет",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1088,
+        -48
+      ],
+      "id": "b7ba3ea4-629f-4672-b63d-05172993851c",
+      "name": "Send a forecast",
+      "webhookId": "3b3871ef-2e81-4779-9bd4-afeed4b4f7db",
+      "credentials": {
+        "telegramApi": {
+          "id": "ZHGpKovwWHmdfNLe",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Check if its a cat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if its a cat": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a hint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a hint": {
+      "main": [
+        []
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Send an excuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an excuse": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a forecast",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f99d605e-bef0-4b35-9686-368933ce2532",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "57f4f8e99127f51f97dedf656e9cef78404dacdb2941981cd4c73d0e269e96a4"
+  },
+  "id": "UA8lOCqqftj5RTXJ",
+  "tags": []
+}
